@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PEACOCK — Cinematic Prompt Library</title>
+  <meta name="description" content="PEACOCK is a curated library of cinematic motion prompts and editorial web templates that settle first, then open in full colour." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #E2E8E1;
+      --paper: #F3F0E7;
+      --ink: #10201F;
+      --ink-2: #2E3D3A;
+      --ink-3: #4E5E58;
+      --line: rgba(16, 32, 31, .14);
+      --ghost: #AEB7AD;
+      --gold: #B8862A;
+      --gold-2: #E2B85A;
+      --cobalt: #1F55A8;
+      --emerald: #0E7A5F;
+      --panel: #0F1D1C;
+      --panel-2: #172A28;
+      --ease: cubic-bezier(.2, .7, .1, 1);
+
+      --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: clip;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    /* ---------- HERO ---------- */
+    .hero {
+      position: relative;
+      height: 100svh;
+      min-height: 680px;
+      overflow: hidden;
+      isolation: isolate;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px clamp(20px, 3.6vw, 48px) 24px;
+    }
+
+    .hero-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Giant word behind the bird via mix-blend-mode: darken */
+    .hero-ghost {
+      position: absolute;
+      left: 50%;
+      top: 20vh;
+      transform: translateX(-50%);
+      z-index: 1;
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(90px, 14.5vw, 270px);
+      line-height: .8;
+      text-transform: uppercase;
+      white-space: nowrap;
+      user-select: none;
+      pointer-events: none;
+      color: var(--ghost);
+      mix-blend-mode: darken;
+      -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 78%, rgba(0, 0, 0, .6) 92%, rgba(0, 0, 0, .35) 100%);
+      mask-image: linear-gradient(180deg, #000 0%, #000 78%, rgba(0, 0, 0, .6) 92%, rgba(0, 0, 0, .35) 100%);
+      opacity: 0;
+      letter-spacing: .01em;
+      transition:
+        opacity 1.6s var(--ease),
+        letter-spacing 2.4s var(--ease);
+    }
+
+    .hero.is-playing .hero-ghost {
+      opacity: 1;
+      letter-spacing: -.02em;
+    }
+
+    .hero.is-fanned .hero-ghost {
+      opacity: 0;
+      transition:
+        opacity 1.4s var(--ease),
+        letter-spacing 2.4s var(--ease);
+    }
+
+    /* Legibility overlay over the video, under the UI */
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg,
+          color-mix(in srgb, var(--bg) 62%, transparent) 0%,
+          transparent 13%),
+        linear-gradient(0deg,
+          color-mix(in srgb, var(--bg) 55%, transparent) 0%,
+          transparent 22%),
+        linear-gradient(90deg,
+          color-mix(in srgb, var(--bg) 82%, transparent) 0%,
+          color-mix(in srgb, var(--bg) 40%, transparent) 30%,
+          transparent 44%),
+        linear-gradient(270deg,
+          color-mix(in srgb, var(--bg) 70%, transparent) 0%,
+          transparent 34%);
+    }
+
+    /* Staggered UI reveal */
+    .rv {
+      opacity: 0;
+      transform: translateY(18px);
+      filter: blur(6px);
+      transition:
+        opacity .9s var(--ease) calc(var(--d, 0) * 90ms),
+        transform .9s var(--ease) calc(var(--d, 0) * 90ms),
+        filter .9s var(--ease) calc(var(--d, 0) * 90ms);
+    }
+
+    .hero.is-revealed .rv {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    /* ---------- NAV ---------- */
+    .nav {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      justify-self: start;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 28px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .nav-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .nav-links a {
+      transition: color .25s var(--ease);
+    }
+
+    .nav-links a:hover {
+      color: var(--cobalt);
+    }
+
+    .nav-sep {
+      color: var(--ink-3);
+      opacity: .55;
+      user-select: none;
+    }
+
+    .nav-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      justify-self: end;
+    }
+
+    .nav-signin {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      transition: color .25s var(--ease);
+    }
+
+    .nav-signin:hover {
+      color: var(--ink);
+    }
+
+    .pill-dark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--paper);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      border: 1px solid rgba(255, 255, 255, .1);
+      box-shadow: 0 10px 26px -10px rgba(15, 29, 28, .45);
+      transition: transform .3s var(--ease), background-color .3s var(--ease);
+    }
+
+    .pill-dark:hover {
+      transform: translateY(-1px);
+      background: var(--panel-2);
+    }
+
+    /* ---------- HERO STAGE ---------- */
+    .hero-main {
+      position: relative;
+      z-index: 3;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      padding-top: 76px;
+    }
+
+    .hero-copy {
+      max-width: 470px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      margin-bottom: 18px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      display: inline-block;
+      width: 28px;
+      height: 1px;
+      background: var(--ink-2);
+      opacity: .65;
+    }
+
+    .hero-h1 {
+      margin: 0 0 18px;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(44px, 5vw, 76px);
+      line-height: .95;
+      letter-spacing: -.015em;
+      color: var(--ink);
+    }
+
+    .hero-h1 em {
+      font-style: italic;
+      color: var(--cobalt);
+    }
+
+    .hero-lede {
+      margin: 0 0 26px;
+      font-size: 15px;
+      line-height: 1.62;
+      color: var(--ink-2);
+      max-width: 420px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .cta-gold {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 6px 6px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-2) 100%);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -.005em;
+      box-shadow: 0 14px 30px -12px rgba(184, 134, 42, .55), inset 0 1px 0 rgba(255, 255, 255, .35);
+      transition: transform .35s var(--ease), box-shadow .35s var(--ease);
+    }
+
+    .cta-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 36px -12px rgba(184, 134, 42, .7), inset 0 1px 0 rgba(255, 255, 255, .45);
+    }
+
+    .cta-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--paper);
+      display: grid;
+      place-items: center;
+      transition: transform .35s var(--ease);
+    }
+
+    .cta-gold:hover .cta-circle {
+      transform: translateX(2px);
+    }
+
+    .cta-link {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      padding-bottom: 3px;
+      border-bottom: 1px solid var(--ink-2);
+      transition: color .25s var(--ease), border-color .25s var(--ease);
+    }
+
+    .cta-link:hover {
+      color: var(--cobalt);
+      border-color: var(--cobalt);
+    }
+
+    /* ---------- RIGHT CLUSTER ---------- */
+    .hero-cluster {
+      width: min(400px, 34vw);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .trust-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    .avatar-stack {
+      display: flex;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1.5px solid var(--bg);
+      margin-left: -8px;
+      box-shadow: 0 4px 10px rgba(16, 32, 31, .16);
+    }
+
+    .avatar:first-child { margin-left: 0; background: radial-gradient(circle at 30% 30%, #4E86DF, var(--cobalt)); }
+    .avatar:nth-child(2) { background: radial-gradient(circle at 30% 30%, #24B892, var(--emerald)); }
+    .avatar:nth-child(3) { background: radial-gradient(circle at 30% 30%, var(--gold-2), var(--gold)); }
+    .avatar:nth-child(4) { background: radial-gradient(circle at 30% 30%, #277391, var(--panel-2)); }
+
+    .trust-label {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    .cards-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .card-offset {
+      margin-top: 18px;
+    }
+
+    .showcase-card {
+      background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
+      color: var(--paper);
+      border-radius: 20px;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, .09);
+      box-shadow: 0 24px 48px -18px rgba(15, 29, 28, .55);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform .35s var(--ease), border-color .35s var(--ease);
+    }
+
+    .showcase-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(226, 184, 90, .32);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 500;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: rgba(243, 240, 231, .68);
+      padding: 0 2px;
+    }
+
+    .card-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(31, 85, 168, .72), transparent 62%),
+        radial-gradient(circle at 74% 72%, rgba(14, 122, 95, .72), transparent 64%),
+        var(--panel);
+      border: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    .card-thumb {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity .85s var(--ease);
+    }
+
+    .card-thumb.is-ready {
+      opacity: 1;
+    }
+
+    .card-thumb-caption {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 22px 10px 9px;
+      background: linear-gradient(180deg, transparent 0%, rgba(15, 29, 28, .88) 100%);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(243, 240, 231, .88);
+    }
+
+    .card-foot {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px 2px;
+    }
+
+    .card-stat {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      line-height: 1;
+      color: var(--paper);
+      letter-spacing: -.01em;
+    }
+
+    .card-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .card-dots i {
+      display: block;
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(243, 240, 231, .24);
+    }
+
+    .card-dots i:first-child {
+      background: var(--gold-2);
+    }
+
+    /* ---------- BOTTOM STRIP ---------- */
+    .hero-strip {
+      position: relative;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .strip-species {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+      justify-self: start;
+    }
+
+    .mono-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .species-latin {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 18px;
+      color: var(--ink);
+    }
+
+    .strip-loc {
+      justify-self: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+
+    .replay-pill {
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--paper) 64%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--ink);
+      transition: background-color .25s var(--ease), transform .25s var(--ease);
+    }
+
+    .replay-pill:hover {
+      background: color-mix(in srgb, var(--paper) 88%, transparent);
+      transform: translateY(-1px);
+    }
+
+    /* ---------- AUTOPLAY FALLBACK PILL ---------- */
+    .play-fallback {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--paper) 78%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(16, 32, 31, .18);
+      box-shadow: 0 18px 40px -12px rgba(15, 29, 28, .28);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .play-fallback.is-visible {
+      display: inline-flex;
+    }
+
+    /* ---------- BELOW THE FOLD: WHY A PEACOCK ---------- */
+    .why-section {
+      position: relative;
+      background: linear-gradient(180deg, var(--bg) 0px, var(--paper) 220px);
+      padding: clamp(72px, 9vw, 128px) clamp(20px, 3.6vw, 48px) clamp(72px, 8vw, 112px);
+    }
+
+    .why-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+    }
+
+    .why-header {
+      display: grid;
+      grid-template-columns: 1.25fr .9fr;
+      gap: clamp(24px, 5vw, 72px);
+      align-items: end;
+      margin-bottom: clamp(40px, 5vw, 64px);
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 16px;
+    }
+
+    .kicker .num {
+      color: var(--gold);
+    }
+
+    .why-h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(40px, 5.2vw, 78px);
+      line-height: .96;
+      letter-spacing: -.018em;
+      color: var(--ink);
+    }
+
+    .why-h2 em {
+      font-style: italic;
+      color: var(--cobalt);
+    }
+
+    .why-intro {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.68;
+      color: var(--ink-2);
+      padding-bottom: 6px;
+    }
+
+    /* Scroll reveal for below-the-fold items */
+    .sr {
+      opacity: 0;
+      transform: translateY(28px);
+      transition:
+        opacity .85s var(--ease) var(--sd, 0ms),
+        transform .85s var(--ease) var(--sd, 0ms);
+    }
+
+    .sr.is-inview {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ---------- BENTO GRID ---------- */
+    .bento {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .note-card {
+      border-radius: 22px;
+      padding: clamp(22px, 2.4vw, 30px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .note-dark {
+      grid-row: span 2;
+      background: linear-gradient(165deg, var(--panel-2) 0%, var(--panel) 100%);
+      color: var(--paper);
+      border: 1px solid rgba(255, 255, 255, .08);
+      box-shadow: 0 28px 56px -22px rgba(15, 29, 28, .48);
+    }
+
+    .note-light {
+      background: rgba(255, 255, 255, .45);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    .note-wide {
+      grid-column: span 2;
+      flex-direction: row;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .note-meta {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+      margin-bottom: 10px;
+    }
+
+    .note-dark .note-meta {
+      color: var(--gold-2);
+    }
+
+    .note-title {
+      margin: 0 0 10px;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(26px, 2.4vw, 34px);
+      line-height: 1.05;
+      letter-spacing: -.01em;
+    }
+
+    .note-body {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--ink-2);
+    }
+
+    .note-dark .note-body {
+      color: rgba(243, 240, 231, .76);
+    }
+
+    /* Note 01: SVG Fan REST -> DISPLAY */
+    .fan-stage {
+      border-top: 1px solid rgba(255, 255, 255, .1);
+      padding-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .fan-labels {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: rgba(243, 240, 231, .56);
+    }
+
+    .fan-labels span:last-child {
+      color: var(--gold-2);
+    }
+
+    .fan-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .fan-arc {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      transition: stroke-dashoffset 1.4s var(--ease) .25s;
+    }
+
+    .fan-ray {
+      stroke-dasharray: 140;
+      stroke-dashoffset: 140;
+      transition: stroke-dashoffset 1.1s var(--ease) calc(.3s + var(--ri, 0) * 55ms);
+    }
+
+    .fan-spot {
+      opacity: 0;
+      transform: scale(.45);
+      transform-box: fill-box;
+      transform-origin: center;
+      transition:
+        opacity .5s var(--ease) calc(.7s + var(--ri, 0) * 65ms),
+        transform .6s var(--ease) calc(.7s + var(--ri, 0) * 65ms);
+    }
+
+    .note-dark.is-inview .fan-arc,
+    .note-dark.is-inview .fan-ray {
+      stroke-dashoffset: 0;
+    }
+
+    .note-dark.is-inview .fan-spot {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Note 02: Structural colour swatches */
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .swatch {
+      position: relative;
+      height: 58px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(16, 32, 31, .12);
+      display: flex;
+      align-items: flex-end;
+      padding: 7px 9px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--paper);
+      transition: transform .35s var(--ease);
+    }
+
+    .swatch::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, .42) 50%, transparent 80%);
+      transform: translateX(-120%);
+      transition: transform .75s var(--ease);
+    }
+
+    .swatch:hover {
+      transform: translateY(-2px);
+    }
+
+    .swatch:hover::after {
+      transform: translateX(120%);
+    }
+
+    .swatch--cobalt { background: linear-gradient(145deg, #2B6AD0, var(--cobalt)); }
+    .swatch--emerald { background: linear-gradient(145deg, #16A07D, var(--emerald)); }
+    .swatch--bronze { background: linear-gradient(145deg, var(--gold-2), var(--gold)); color: var(--ink); }
+
+    /* Note 03: Renewal lesson line */
+    .lesson-line {
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--emerald);
+    }
+
+    /* Note 04: Rotating concentric eye-spot SVG */
+    .ocellus-wrap {
+      flex-shrink: 0;
+      width: 148px;
+      height: 148px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ocellus-svg {
+      width: 100%;
+      height: 100%;
+      animation: ocellus-spin 28s linear infinite;
+    }
+
+    @keyframes ocellus-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ---------- DARK STATS BAND ---------- */
+    .stats-band {
+      background: var(--panel);
+      color: var(--paper);
+      border-radius: 26px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      box-shadow: 0 30px 60px -24px rgba(15, 29, 28, .55);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      overflow: hidden;
+      margin-bottom: clamp(44px, 6vw, 72px);
+    }
+
+    .stat-cell {
+      padding: clamp(22px, 2.6vw, 32px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      border-right: 1px solid rgba(255, 255, 255, .09);
+    }
+
+    .stat-cell:last-child {
+      border-right: 0;
+    }
+
+    .stat-k {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: rgba(243, 240, 231, .56);
+    }
+
+    .stat-v {
+      margin: 4px 0 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(32px, 3vw, 44px);
+      line-height: 1;
+      color: var(--paper);
+    }
+
+    .stat-v--gold {
+      font-style: italic;
+      color: var(--gold-2);
+    }
+
+    .stat-sub {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(243, 240, 231, .48);
+      margin-left: 6px;
+    }
+
+    /* 1. Ruler */
+    .ruler-track {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .09);
+      overflow: hidden;
+    }
+
+    .ruler-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), var(--gold-2));
+      transition: width 1.2s var(--ease) .25s;
+    }
+
+    .stats-band.is-inview .ruler-fill {
+      width: 80%;
+    }
+
+    /* 2. Six pop-in dots */
+    .pop-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pop-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--emerald);
+      border: 1px solid rgba(226, 184, 90, .55);
+      opacity: 0;
+      transform: scale(0);
+      transition:
+        opacity .35s var(--ease) calc(.25s + var(--di, 0) * 95ms),
+        transform .45s var(--ease) calc(.25s + var(--di, 0) * 95ms);
+    }
+
+    .pop-dot:nth-child(odd) {
+      background: var(--cobalt);
+    }
+
+    .pop-dot:last-child {
+      background: var(--gold-2);
+    }
+
+    .stats-band.is-inview .pop-dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* 3. Shimmering cobalt-emerald-gold bar */
+    .shimmer-bar {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cobalt) 0%, var(--emerald) 52%, var(--gold) 100%);
+      background-size: 200% 100%;
+      animation: bar-shimmer 4.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes bar-shimmer {
+      from { background-position: 0% 50%; }
+      to { background-position: 100% 50%; }
+    }
+
+    /* 4. Self-drawing arc */
+    .stat-arc-svg {
+      width: 92px;
+      height: 30px;
+      display: block;
+      overflow: visible;
+    }
+
+    .stat-arc-path {
+      stroke-dasharray: 120;
+      stroke-dashoffset: 120;
+      transition: stroke-dashoffset 1.2s var(--ease) .35s;
+    }
+
+    .stats-band.is-inview .stat-arc-path {
+      stroke-dashoffset: 0;
+    }
+
+    /* ---------- CLOSING CTA BAND ---------- */
+    .closing-band {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 24px;
+      padding-top: 8px;
+    }
+
+    .closing-line {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: clamp(28px, 3.6vw, 48px);
+      line-height: 1.08;
+      letter-spacing: -.015em;
+      color: var(--ink);
+      max-width: 780px;
+    }
+
+    .closing-line em {
+      font-style: italic;
+      color: var(--cobalt);
+    }
+
+    /* ---------- PROMPT PREVIEW MODAL ---------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 29, 28, .58);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.is-open {
+      display: grid;
+    }
+
+    .modal-dialog {
+      width: min(560px, 100%);
+      background: var(--panel);
+      color: var(--paper);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      box-shadow: 0 32px 72px -18px rgba(10, 18, 17, .72);
+      padding: 28px;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, .16);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--paper);
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .modal-copy {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: rgba(243, 240, 231, .76);
+    }
+
+    .prompt-box {
+      background: rgba(0, 0, 0, .28);
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.6;
+      color: rgba(243, 240, 231, .88);
+      margin-bottom: 18px;
+      white-space: pre-wrap;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* ---------- RESPONSIVE <= 900px ---------- */
+    @media (max-width: 900px) {
+      .hero {
+        height: auto;
+        min-height: 100svh;
+        padding: 18px 16px 22px;
+        justify-content: flex-start;
+        gap: 24px;
+      }
+
+      .hero-video {
+        height: 64svh;
+        bottom: auto;
+      }
+
+      .nav {
+        grid-template-columns: auto auto;
+        justify-content: space-between;
+      }
+
+      .nav-links,
+      .nav-signin {
+        display: none;
+      }
+
+      .hero-ghost {
+        font-size: 22vw;
+        top: 12vh;
+      }
+
+      .hero-scrim {
+        background:
+          linear-gradient(180deg,
+            color-mix(in srgb, var(--bg) 56%, transparent) 0%,
+            transparent 14%,
+            transparent 36%,
+            color-mix(in srgb, var(--bg) 82%, transparent) 52%,
+            var(--bg) 64%);
+      }
+
+      .hero-main {
+        flex-direction: column;
+        align-items: stretch;
+        padding-top: 46svh;
+        gap: 26px;
+      }
+
+      .hero-copy {
+        max-width: none;
+      }
+
+      .hero-cluster {
+        width: 100%;
+      }
+
+      .trust-row {
+        justify-content: flex-start;
+      }
+
+      .card-offset {
+        margin-top: 0;
+      }
+
+      .hero-strip {
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+      }
+
+      .strip-loc {
+        display: none;
+      }
+
+      .why-section {
+        padding: 64px 16px 72px;
+      }
+
+      .why-header {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .bento {
+        grid-template-columns: 1fr;
+      }
+
+      .note-dark,
+      .note-wide {
+        grid-row: auto;
+        grid-column: auto;
+      }
+
+      .note-wide {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .stats-band {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .stat-cell {
+        border-right: 1px solid rgba(255, 255, 255, .09);
+        border-bottom: 1px solid rgba(255, 255, 255, .09);
+      }
+
+      .stat-cell:nth-child(2n) {
+        border-right: 0;
+      }
+
+      .stat-cell:nth-child(n+3) {
+        border-bottom: 0;
+      }
+    }
+
+    /* ---------- REDUCED MOTION ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .rv, .sr {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+      }
+
+      .hero-ghost {
+        opacity: 0 !important;
+      }
+
+      .fan-arc, .fan-ray, .stat-arc-path {
+        stroke-dashoffset: 0 !important;
+      }
+
+      .fan-spot, .pop-dot {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      .ruler-fill {
+        width: 80% !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section class="hero" id="hero" aria-label="Peacock cinematic hero">
+    <video
+      id="heroVideo"
+      class="hero-video"
+      src="https://thinkingods.com/demos/peacock-hero/hero.mp4"
+      muted
+      autoplay
+      playsinline
+      preload="auto"
+      crossorigin="anonymous"
+    ></video>
+
+    <h2 class="hero-ghost" aria-hidden="true">PEACOCK</h2>
+    <div class="hero-scrim" aria-hidden="true"></div>
+
+    <button type="button" class="play-fallback" id="playFallback" aria-label="Play intro video">
+      <span aria-hidden="true">&#9654;&#xFE0E;</span>
+      <span>Play intro</span>
+    </button>
+
+    <header class="nav rv" style="--d:0">
+      <a href="#hero" class="brand" aria-label="PEACOCK home">
+        <svg class="brand-mark" viewBox="0 0 24 28" fill="none" aria-hidden="true">
+          <path d="M12 20V27" stroke="#10201F" stroke-width="1.6" stroke-linecap="round" />
+          <ellipse cx="12" cy="11" rx="9" ry="10" fill="#B8862A" />
+          <ellipse cx="12" cy="11.5" rx="6.2" ry="7.1" fill="#0E7A5F" />
+          <ellipse cx="12" cy="12" rx="3.4" ry="4.2" fill="#1F55A8" />
+        </svg>
+        <span class="brand-name">PEACOCK</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#why-peacock">LIBRARY</a>
+        <span class="nav-sep" aria-hidden="true">&middot;</span>
+        <a href="#notes-grid">TEMPLATES</a>
+        <span class="nav-sep" aria-hidden="true">&middot;</span>
+        <a href="#notes-grid" data-open-modal="prompt">PROMPTS</a>
+        <span class="nav-sep" aria-hidden="true">&middot;</span>
+        <a href="#stats-band">PRICING</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="nav-signin" data-open-modal="access">SIGN IN</button>
+        <button type="button" class="pill-dark" data-open-modal="access">GET ACCESS</button>
+      </div>
+    </header>
+
+    <div class="hero-main">
+      <div class="hero-copy">
+        <div class="eyebrow rv" style="--d:1">CINEMATIC PROMPT LIBRARY</div>
+        <h1 class="hero-h1 rv" style="--d:2">Websites that open in <em>full colour</em></h1>
+        <p class="hero-lede rv" style="--d:3">
+          Stage-timed motion prompts and single-file editorial architectures. Each page holds its poise first, then unveils every detail on cue.
+        </p>
+        <div class="hero-cta-row rv" style="--d:4">
+          <button type="button" class="cta-gold" data-open-modal="access">
+            <span>Get the library</span>
+            <span class="cta-circle" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+                <path d="M2.5 7H11.5M11.5 7L7.5 3M11.5 7L7.5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+          </button>
+          <a href="#why-peacock" class="cta-link">Watch a build &#8599;</a>
+        </div>
+      </div>
+
+      <aside class="hero-cluster" aria-label="Featured library previews">
+        <div class="trust-row rv" style="--d:5">
+          <div class="avatar-stack" aria-hidden="true">
+            <span class="avatar"></span>
+            <span class="avatar"></span>
+            <span class="avatar"></span>
+            <span class="avatar"></span>
+          </div>
+          <span class="trust-label">BUILT FOR CREATORS WHO SHIP</span>
+        </div>
+
+        <div class="cards-pair">
+          <article class="showcase-card rv" style="--d:6" data-open-modal="prompt">
+            <div class="card-head">
+              <span>PROMPTS</span>
+              <span>01</span>
+            </div>
+            <div class="card-thumb-wrap">
+              <canvas
+                class="card-thumb"
+                width="480"
+                height="480"
+                data-crop="0.50,0.42,0.18"
+                aria-label="Cropped frame of peacock crest and head"
+              ></canvas>
+              <div class="card-thumb-caption">Crest &amp; Blend</div>
+            </div>
+            <div class="card-foot">
+              <span class="card-stat">Copy &middot; Paste</span>
+              <span class="card-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            </div>
+          </article>
+
+          <div class="card-offset">
+            <article class="showcase-card rv" style="--d:7" data-open-modal="prompt">
+              <div class="card-head">
+                <span>MOTION</span>
+                <span>02</span>
+              </div>
+              <div class="card-thumb-wrap">
+                <canvas
+                  class="card-thumb"
+                  width="480"
+                  height="480"
+                  data-crop="0.36,0.30,0.22"
+                  aria-label="Cropped frame of peacock eye-spot feathers"
+                ></canvas>
+                <div class="card-thumb-caption">Ocelli Fan</div>
+              </div>
+              <div class="card-foot">
+                <span class="card-stat">60fps</span>
+                <span class="card-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="hero-strip rv" style="--d:8">
+      <div class="strip-species">
+        <span class="mono-label">SPECIES 03</span>
+        <span class="species-latin">Pavo cristatus</span>
+      </div>
+
+      <div class="strip-loc">DELHI NCR &middot; 28.61&deg; N</div>
+
+      <button type="button" class="replay-pill" id="replayBtn">
+        <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M2.5 5.5A4.8 4.8 0 1 1 3 9.8M2.5 2.5V5.6H5.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Replay</span>
+      </button>
+    </footer>
+  </section>
+
+  <section class="why-section" id="why-peacock" aria-labelledby="why-heading">
+    <div class="why-inner">
+      <header class="why-header">
+        <div class="sr" style="--sd:0ms">
+          <div class="kicker"><span class="num">02</span> FIELD NOTES &mdash; WHY A PEACOCK</div>
+          <h2 class="why-h2" id="why-heading">It lands, it settles, then opens in <em>full colour.</em></h2>
+        </div>
+        <p class="why-intro sr" style="--sd:110ms">
+          A peacock does not show everything at once. It arrives quietly, finds its footing on the branch, and only then opens the whole display in one deliberate move &mdash; which is how every template in the PEACOCK library is engineered.
+        </p>
+      </header>
+
+      <div class="bento" id="notes-grid">
+        <article class="note-card note-dark sr" style="--sd:0ms">
+          <div>
+            <div class="note-meta">NOTE 01 &middot; ANATOMY</div>
+            <h3 class="note-title">The tail isn&rsquo;t actually the tail</h3>
+            <p class="note-body">
+              The sweeping train consists of elongated upper-tail coverts. The true tail feathers sit cleanly underneath and prop the entire fan upright when the display opens.
+            </p>
+          </div>
+
+          <div class="fan-stage" aria-label="Diagram of peacock fan opening from rest to display">
+            <div class="fan-labels">
+              <span>REST</span>
+              <span>DISPLAY</span>
+            </div>
+            <svg class="fan-svg" viewBox="0 0 320 180" fill="none">
+              <path
+                class="fan-arc"
+                d="M28 164 A132 132 0 0 1 292 164"
+                stroke="rgba(226,184,90,0.45)"
+                stroke-width="1.2"
+              />
+              <path
+                class="fan-arc"
+                d="M58 164 A102 102 0 0 1 262 164"
+                stroke="rgba(14,122,95,0.55)"
+                stroke-width="1"
+              />
+              <!-- Rays from base center (160, 164) -->
+              <line class="fan-ray" style="--ri:0" x1="160" y1="164" x2="38" y2="128" stroke="rgba(243,240,231,0.28)" stroke-width="1" />
+              <line class="fan-ray" style="--ri:1" x1="160" y1="164" x2="62" y2="76" stroke="rgba(243,240,231,0.28)" stroke-width="1" />
+              <line class="fan-ray" style="--ri:2" x1="160" y1="164" x2="108" y2="44" stroke="rgba(243,240,231,0.28)" stroke-width="1" />
+              <line class="fan-ray" style="--ri:3" x1="160" y1="164" x2="160" y2="32" stroke="rgba(243,240,231,0.36)" stroke-width="1.1" />
+              <line class="fan-ray" style="--ri:4" x1="160" y1="164" x2="212" y2="44" stroke="rgba(243,240,231,0.28)" stroke-width="1" />
+              <line class="fan-ray" style="--ri:5" x1="160" y1="164" x2="258" y2="76" stroke="rgba(243,240,231,0.28)" stroke-width="1" />
+              <line class="fan-ray" style="--ri:6" x1="160" y1="164" x2="282" y2="128" stroke="rgba(243,240,231,0.28)" stroke-width="1" />
+
+              <!-- Eye-spots along the arc -->
+              <g class="fan-spot" style="--ri:0">
+                <circle cx="38" cy="128" r="10" fill="#B8862A" />
+                <circle cx="38" cy="128" r="6.5" fill="#0E7A5F" />
+                <circle cx="38" cy="128" r="3.4" fill="#1F55A8" />
+              </g>
+              <g class="fan-spot" style="--ri:1">
+                <circle cx="62" cy="76" r="10.5" fill="#B8862A" />
+                <circle cx="62" cy="76" r="6.8" fill="#0E7A5F" />
+                <circle cx="62" cy="76" r="3.5" fill="#1F55A8" />
+              </g>
+              <g class="fan-spot" style="--ri:2">
+                <circle cx="108" cy="44" r="11" fill="#B8862A" />
+                <circle cx="108" cy="44" r="7.2" fill="#0E7A5F" />
+                <circle cx="108" cy="44" r="3.8" fill="#1F55A8" />
+              </g>
+              <g class="fan-spot" style="--ri:3">
+                <circle cx="160" cy="32" r="12" fill="#E2B85A" />
+                <circle cx="160" cy="32" r="7.8" fill="#0E7A5F" />
+                <circle cx="160" cy="32" r="4.2" fill="#1F55A8" />
+              </g>
+              <g class="fan-spot" style="--ri:4">
+                <circle cx="212" cy="44" r="11" fill="#B8862A" />
+                <circle cx="212" cy="44" r="7.2" fill="#0E7A5F" />
+                <circle cx="212" cy="44" r="3.8" fill="#1F55A8" />
+              </g>
+              <g class="fan-spot" style="--ri:5">
+                <circle cx="258" cy="76" r="10.5" fill="#B8862A" />
+                <circle cx="258" cy="76" r="6.8" fill="#0E7A5F" />
+                <circle cx="258" cy="76" r="3.5" fill="#1F55A8" />
+              </g>
+              <g class="fan-spot" style="--ri:6">
+                <circle cx="282" cy="128" r="10" fill="#B8862A" />
+                <circle cx="282" cy="128" r="6.5" fill="#0E7A5F" />
+                <circle cx="282" cy="128" r="3.4" fill="#1F55A8" />
+              </g>
+
+              <!-- Real tail prop beneath -->
+              <path d="M138 164 L160 120 L182 164 Z" fill="rgba(226,184,90,0.16)" stroke="rgba(226,184,90,0.5)" stroke-width="1" />
+            </svg>
+          </div>
+        </article>
+
+        <article class="note-card note-light sr" style="--sd:90ms">
+          <div>
+            <div class="note-meta">NOTE 02 &middot; COLOUR</div>
+            <h3 class="note-title">That blue isn&rsquo;t pigment</h3>
+            <p class="note-body">
+              It is structural colour: microscopic keratin barbules arranged like crystal lattices scatter specific wavelengths depending on the angle of light.
+            </p>
+          </div>
+          <div class="swatches">
+            <div class="swatch swatch--cobalt">Cobalt</div>
+            <div class="swatch swatch--emerald">Emerald</div>
+            <div class="swatch swatch--bronze">Bronze</div>
+          </div>
+        </article>
+
+        <article class="note-card note-light sr" style="--sd:160ms">
+          <div>
+            <div class="note-meta">NOTE 03 &middot; RENEWAL</div>
+            <h3 class="note-title">A new train every year</h3>
+            <p class="note-body">
+              After each breeding season the bird sheds the entire train and regrows a sharper set the following spring without ever changing its posture.
+            </p>
+          </div>
+          <div class="lesson-line">&#8594; REFRESH THE SHOW, KEEP THE BIRD</div>
+        </article>
+
+        <article class="note-card note-light note-wide sr" style="--sd:220ms">
+          <div>
+            <div class="note-meta">NOTE 04 &middot; HOME</div>
+            <h3 class="note-title">India&rsquo;s national bird</h3>
+            <p class="note-body">
+              Designated in 1963 for its presence across the subcontinent &mdash; from monsoon courtyards in Delhi NCR to dry scrubland &mdash; and its unmistakable silhouette of arrival and reveal.
+            </p>
+          </div>
+          <div class="ocellus-wrap" aria-hidden="true">
+            <svg class="ocellus-svg" viewBox="0 0 160 160" fill="none">
+              <circle cx="80" cy="80" r="74" stroke="rgba(184,134,42,0.35)" stroke-width="1" stroke-dasharray="3 5" />
+              <circle cx="80" cy="80" r="60" stroke="#B8862A" stroke-width="1.5" stroke-dasharray="18 6 4 6" />
+              <ellipse cx="80" cy="80" rx="46" ry="50" stroke="#0E7A5F" stroke-width="2" />
+              <ellipse cx="80" cy="80" rx="30" ry="34" fill="rgba(14,122,95,0.12)" stroke="#0E7A5F" stroke-width="1.2" />
+              <ellipse cx="80" cy="84" rx="18" ry="22" fill="#1F55A8" />
+              <circle cx="80" cy="76" r="5" fill="#E2B85A" />
+            </svg>
+          </div>
+        </article>
+      </div>
+
+      <div class="stats-band sr" id="stats-band" style="--sd:120ms">
+        <div class="stat-cell">
+          <div>
+            <div class="stat-k">TRAIN</div>
+            <div class="stat-v">~1.5 m</div>
+          </div>
+          <div class="ruler-track" aria-label="Ruler filled to 80 percent">
+            <div class="ruler-fill"></div>
+          </div>
+        </div>
+
+        <div class="stat-cell">
+          <div>
+            <div class="stat-k">EYE-SPOTS</div>
+            <div class="stat-v">150+</div>
+          </div>
+          <div class="pop-dots" aria-hidden="true">
+            <span class="pop-dot" style="--di:0"></span>
+            <span class="pop-dot" style="--di:1"></span>
+            <span class="pop-dot" style="--di:2"></span>
+            <span class="pop-dot" style="--di:3"></span>
+            <span class="pop-dot" style="--di:4"></span>
+            <span class="pop-dot" style="--di:5"></span>
+          </div>
+        </div>
+
+        <div class="stat-cell">
+          <div>
+            <div class="stat-k">COLOUR</div>
+            <div class="stat-v">Zero<span class="stat-sub">blue pigment</span></div>
+          </div>
+          <div class="shimmer-bar" aria-hidden="true"></div>
+        </div>
+
+        <div class="stat-cell">
+          <div>
+            <div class="stat-k">DISPLAY</div>
+            <div class="stat-v stat-v--gold">One fan</div>
+          </div>
+          <svg class="stat-arc-svg" viewBox="0 0 92 30" fill="none" aria-hidden="true">
+            <path
+              class="stat-arc-path"
+              d="M4 26 Q46 -4 88 26"
+              stroke="#E2B85A"
+              stroke-width="2"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+      </div>
+
+      <div class="closing-band sr" style="--sd:160ms">
+        <p class="closing-line">
+          Pick a template. Paste the prompt. Open it in <em>full colour.</em>
+        </p>
+        <button type="button" class="cta-gold" data-open-modal="access">
+          <span>Get the library</span>
+          <span class="cta-circle" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+              <path d="M2.5 7H11.5M11.5 7L7.5 3M11.5 7L7.5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lightweight interactive preview modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-top">
+        <span class="mono-label" style="color:var(--gold-2);" id="modalKicker">PEACOCK &middot; PROMPT 01</span>
+        <button type="button" class="modal-close" id="modalClose" aria-label="Close modal">&times;</button>
+      </div>
+      <h3 class="modal-title" id="modalTitle">Staged Reveal Architecture</h3>
+      <p class="modal-copy" id="modalDesc">
+        Drop this prompt into your build workflow to generate a self-contained single-file hero with mix-blend depth and choreographed timing.
+      </p>
+      <div class="prompt-box" id="modalCode">HERO CHOREOGRAPHY // PEACOCK 01
+- Backdrop: live video (no loop, muted, playsinline)
+- Wordmark: display serif, mix-blend-mode: darken, fade in 1.6s
+- Reveal gate: hold typography until REVEAL_AT = 6.0s
+- Fan lock: dissolve ghost word at FAN_OPEN = 7.0s</div>
+      <div class="modal-actions">
+        <button type="button" class="cta-gold" id="copyPromptBtn">
+          <span id="copyPromptLabel">Copy prompt</span>
+          <span class="cta-circle" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none">
+              <path d="M2.5 7H11.5M11.5 7L7.5 3M11.5 7L7.5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </button>
+        <button type="button" class="nav-signin" style="color:rgba(243,240,231,0.72);" id="modalDismiss">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const REVEAL_AT = 6.0;
+      const FAN_OPEN = 7.0;
+      const HARD_TIMEOUT_MS = 12000;
+
+      const hero = document.getElementById('hero');
+      const video = document.getElementById('heroVideo');
+      const playFallback = document.getElementById('playFallback');
+      const replayBtn = document.getElementById('replayBtn');
+      const thumbCanvases = Array.from(document.querySelectorAll('.card-thumb[data-crop]'));
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let revealed = false;
+      let fanned = false;
+      let bgSampled = false;
+      let thumbsDrawn = false;
+      let hardTimer = null;
+
+      function sampleBackdropColor() {
+        if (bgSampled || !video.videoWidth || !video.videoHeight) return;
+        bgSampled = true;
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 1;
+          canvas.height = 1;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          if (!ctx) return;
+
+          const sx = Math.floor(video.videoWidth * 0.94);
+          const sy = Math.floor(video.videoHeight * 0.12);
+          const sw = Math.max(1, Math.floor(video.videoWidth * 0.04));
+          const sh = Math.max(1, Math.floor(video.videoHeight * 0.04));
+
+          ctx.drawImage(video, sx, sy, sw, sh, 0, 0, 1, 1);
+          const data = ctx.getImageData(0, 0, 1, 1).data;
+          const r = data[0];
+          const g = data[1];
+          const b = data[2];
+
+          // Ignore fully transparent or black unready reads
+          if (data[3] > 0 && (r + g + b) > 0) {
+            const rootStyle = document.documentElement.style;
+            rootStyle.setProperty('--bg', 'rgb(' + r + ', ' + g + ', ' + b + ')');
+            rootStyle.setProperty(
+              '--ghost',
+              'rgb(' + Math.round(r * 0.8) + ', ' + Math.round(g * 0.8) + ', ' + Math.round(b * 0.8) + ')'
+            );
+          }
+        } catch (err) {
+          // Pixel readback throws on file:// origins; fall back to CSS :root tokens.
+        }
+      }
+
+      function drawThumbnails(force) {
+        if ((thumbsDrawn && !force) || !video.videoWidth || !video.videoHeight) return;
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        let drewAny = false;
+
+        thumbCanvases.forEach(function (canvas) {
+          const spec = (canvas.getAttribute('data-crop') || '').split(',').map(Number);
+          if (spec.length !== 3 || spec.some(isNaN)) return;
+
+          const xFrac = spec[0];
+          const yFrac = spec[1];
+          const sizeFrac = spec[2];
+
+          const side = Math.max(1, sizeFrac * Math.min(vw, vh));
+          const sx = Math.max(0, Math.min(vw - side, xFrac * vw));
+          const sy = Math.max(0, Math.min(vh - side, yFrac * vh));
+
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          try {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(video, sx, sy, side, side, 0, 0, canvas.width, canvas.height);
+            canvas.classList.add('is-ready');
+            drewAny = true;
+          } catch (err) {
+            // Leave gradient placeholder visible if drawImage fails.
+          }
+        });
+
+        if (drewAny) {
+          thumbsDrawn = true;
+        }
+      }
+
+      function clearThumbnails() {
+        thumbsDrawn = false;
+        thumbCanvases.forEach(function (canvas) {
+          canvas.classList.remove('is-ready');
+        });
+      }
+
+      function revealHero() {
+        if (!revealed) {
+          revealed = true;
+          hero.classList.add('is-revealed');
+        }
+        if (hardTimer) {
+          clearTimeout(hardTimer);
+          hardTimer = null;
+        }
+        drawThumbnails();
+      }
+
+      function fanOpen() {
+        if (!fanned) {
+          fanned = true;
+          hero.classList.add('is-fanned');
+        }
+      }
+
+      function attemptPlay() {
+        video.muted = true;
+        const playPromise = video.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(function () {
+              playFallback.classList.remove('is-visible');
+              hero.classList.add('is-playing');
+            })
+            .catch(function () {
+              playFallback.classList.add('is-visible');
+            });
+        } else {
+          hero.classList.add('is-playing');
+        }
+      }
+
+      function applyReducedMotion() {
+        hero.classList.add('is-revealed', 'is-fanned');
+        revealed = true;
+        fanned = true;
+        playFallback.classList.remove('is-visible');
+
+        const jumpToLastFrame = function () {
+          sampleBackdropColor();
+          if (isFinite(video.duration) && video.duration > 0) {
+            try {
+              video.pause();
+              video.currentTime = Math.max(0, video.duration - 0.05);
+            } catch (err) {
+              drawThumbnails();
+            }
+          } else {
+            drawThumbnails();
+          }
+        };
+
+        video.addEventListener('seeked', drawThumbnails, { once: true });
+        if (video.readyState >= 1) {
+          jumpToLastFrame();
+        } else {
+          video.addEventListener('loadedmetadata', jumpToLastFrame, { once: true });
+        }
+      }
+
+      if (reducedMotion) {
+        applyReducedMotion();
+      } else {
+        hardTimer = setTimeout(revealHero, HARD_TIMEOUT_MS);
+
+        video.addEventListener('loadeddata', function () {
+          sampleBackdropColor();
+        });
+
+        video.addEventListener('playing', function () {
+          playFallback.classList.remove('is-visible');
+          hero.classList.add('is-playing');
+        });
+
+        video.addEventListener('timeupdate', function () {
+          if (video.currentTime >= REVEAL_AT) {
+            revealHero();
+          }
+          if (video.currentTime >= FAN_OPEN) {
+            fanOpen();
+          }
+        });
+
+        video.addEventListener('ended', function () {
+          revealHero();
+          fanOpen();
+          drawThumbnails(true);
+        });
+
+        video.addEventListener('error', function () {
+          revealHero();
+          fanOpen();
+        });
+
+        playFallback.addEventListener('click', function () {
+          attemptPlay();
+        });
+
+        if (video.readyState >= 2) {
+          sampleBackdropColor();
+          if (!video.paused) {
+            hero.classList.add('is-playing');
+          }
+          if (video.currentTime >= REVEAL_AT) {
+            revealHero();
+          }
+          if (video.currentTime >= FAN_OPEN) {
+            fanOpen();
+          }
+        }
+
+        attemptPlay();
+      }
+
+      replayBtn.addEventListener('click', function () {
+        if (reducedMotion) {
+          drawThumbnails();
+          return;
+        }
+        revealed = false;
+        fanned = false;
+        hero.classList.remove('is-revealed', 'is-fanned', 'is-playing');
+        clearThumbnails();
+
+        if (hardTimer) clearTimeout(hardTimer);
+        hardTimer = setTimeout(revealHero, HARD_TIMEOUT_MS);
+
+        try {
+          video.currentTime = 0;
+        } catch (err) {
+          // Ignore seek errors before readyState
+        }
+        attemptPlay();
+      });
+
+      /* ---------- BELOW THE FOLD INTERSECTION OBSERVER ---------- */
+      const scrollItems = Array.from(document.querySelectorAll('.sr'));
+      if ('IntersectionObserver' in window && !reducedMotion) {
+        const io = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-inview');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.18 }
+        );
+        scrollItems.forEach(function (el) {
+          io.observe(el);
+        });
+      } else {
+        scrollItems.forEach(function (el) {
+          el.classList.add('is-inview');
+        });
+      }
+
+      /* ---------- LIGHTWEIGHT ACCESS / PROMPT MODAL ---------- */
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const modalClose = document.getElementById('modalClose');
+      const modalDismiss = document.getElementById('modalDismiss');
+      const modalKicker = document.getElementById('modalKicker');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalDesc = document.getElementById('modalDesc');
+      const modalCode = document.getElementById('modalCode');
+      const copyPromptBtn = document.getElementById('copyPromptBtn');
+      const copyPromptLabel = document.getElementById('copyPromptLabel');
+
+      const modalPresets = {
+        prompt: {
+          kicker: 'PEACOCK · PROMPT 01',
+          title: 'Staged Reveal Architecture',
+          desc: 'Drop this prompt into your build workflow to generate a single-file hero with mix-blend depth and choreographed timing.',
+          code: 'HERO CHOREOGRAPHY // PEACOCK 01\n- Backdrop: live video (no loop, muted, playsinline)\n- Wordmark: display serif, mix-blend-mode: darken, fade in 1.6s\n- Reveal gate: hold typography until REVEAL_AT = 6.0s\n- Fan lock: dissolve ghost word at FAN_OPEN = 7.0s'
+        },
+        access: {
+          kicker: 'PEACOCK · EARLY ACCESS',
+          title: 'Get the full prompt library',
+          desc: 'Every template ships as one self-contained index.html with zero dependencies, full responsive rules, and calibrated timing tokens.',
+          code: 'INCLUDED IN RELEASE 03\n- 18 cinematic single-file hero prompts\n- Live video color-matching & canvas crop helpers\n- Reduced-motion and autoplay fallback choreography'
+        }
+      };
+
+      function openModal(mode) {
+        const data = modalPresets[mode] || modalPresets.prompt;
+        modalKicker.textContent = data.kicker;
+        modalTitle.textContent = data.title;
+        modalDesc.textContent = data.desc;
+        modalCode.textContent = data.code;
+        copyPromptLabel.textContent = mode === 'access' ? 'Copy release manifest' : 'Copy prompt';
+        modalBackdrop.classList.add('is-open');
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove('is-open');
+      }
+
+      document.querySelectorAll('[data-open-modal]').forEach(function (trigger) {
+        trigger.addEventListener('click', function (e) {
+          e.preventDefault();
+          openModal(trigger.getAttribute('data-open-modal'));
+        });
+      });
+
+      modalClose.addEventListener('click', closeModal);
+      modalDismiss.addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', function (e) {
+        if (e.target === modalBackdrop) closeModal();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modalBackdrop.classList.contains('is-open')) {
+          closeModal();
+        }
+      });
+
+      copyPromptBtn.addEventListener('click', function () {
+        const text = modalCode.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            copyPromptLabel.textContent = 'Copied';
+            setTimeout(function () {
+              copyPromptLabel.textContent = 'Copy prompt';
+            }, 1800);
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
